@@ -706,6 +706,14 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.05;le
 .status button{margin-top:6px}
 .btn{background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:5px 11px;cursor:pointer;font-weight:500}
 .btn:hover{border-color:var(--contour)}
+.btn.primary{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#demoGate{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:20px;background:var(--paper)}
+#demoGate[hidden]{display:none}
+#demoGate .gatebox{max-width:440px;background:var(--panel);border:2px solid #b3261e;border-radius:8px;padding:22px 24px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+#demoGate h2{font-size:26px;margin:0 0 10px;color:#b3261e;text-wrap:balance}
+#demoGate p{margin:0 0 18px}
+#demoGate .gatebtns{display:flex;flex-wrap:wrap;gap:10px}
+#demoGate .btn{padding:9px 16px}
 
 .controls{padding:14px 22px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;border-bottom:1px solid var(--line);font-size:13.5px}
 .seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:4px;overflow:hidden}
@@ -838,22 +846,66 @@ details#about p{margin:9px 0 0;max-width:60ch}
 .loam-overlay{image-rendering:auto}
 .leaflet-container{font-family:var(--body);background:var(--paper)}
 
+#grip{display:none}
+#tools{position:absolute;top:12px;left:12px;z-index:1050;display:flex;gap:8px;align-items:stretch}
+#tools .seg{grid-column:auto;background:var(--panel);box-shadow:0 1px 4px rgba(0,0,0,.25);border-color:var(--ink)}
+#tools .seg button{padding:7px 12px;font-weight:600;white-space:nowrap;color:var(--ink)}
+#tools .seg button[aria-pressed="true"]{color:var(--panel)}
+.tbtn{display:none;width:36px;align-items:center;justify-content:center;padding:0;background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+.tbtn[aria-expanded="true"]{background:var(--ink);color:var(--panel)}
+.tbtn.warn{color:#b3261e}
+.pop{position:absolute;top:56px;left:8px;right:8px;max-height:calc(100% - 64px);overflow-y:auto;z-index:1100;background:var(--panel);border:1px solid var(--ink);border-radius:8px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.pop h2{font-size:20px;margin:0 0 8px} .pop .popx{float:right;margin:0 0 6px 10px}
+.pop .controls{padding:0;border:0} .pop .mast{padding:0 0 10px;border:0} .pop #about{padding-left:0;padding-right:0}
+.leaflet-top.leaflet-left{top:46px}
+.fold{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font:inherit;color:inherit}
+.fold::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.fold[aria-expanded="false"]::after{transform:rotate(-45deg) translate(-2px,-2px)}
+#areas h2{padding:5px 0}
+#trailsBody[hidden]+h2{margin-top:10px}
+.fold:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (max-width:860px){
-  #app{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}
-  #stage{order:-1;height:max(50vh,320px);position:sticky;top:0;z-index:5}
-  #trailPanel,#spot{scroll-margin-top:max(50vh,320px)}
-  #panel{border-right:0;overflow:visible}
-  .mast h1{font-size:32px}
+  /* phone layout: the page itself never scrolls (so the browser bar stays put and the map pans freely);
+     the map fills the top and the panel is a sheet below it that drags between three heights */
+  html,body{overflow:hidden;overscroll-behavior:none}
+  #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  #stage{order:-1;flex:1 1 auto;min-height:0}
+  #panel{flex:0 0 auto;height:46vh;border-right:0;border-top:1px solid var(--ink);box-shadow:0 -4px 14px rgba(0,0,0,.22);position:relative;z-index:1200;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #panel.dragging{overflow:hidden}
+  #grip{display:flex;position:sticky;top:0;z-index:6;flex:none;width:100%;height:44px;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:0;padding:0;border:0;border-bottom:1px solid var(--line);
+    background:color-mix(in srgb,var(--ink) 9%,var(--panel));color:var(--ink);font:600 11.5px var(--body);letter-spacing:.02em;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  #grip .pill{width:56px;height:6px;border-radius:3px;background:var(--ink);opacity:.7}
+  #grip .gl{display:flex;align-items:center;gap:6px;opacity:.8}
+  #grip .gl::before,#grip .gl::after{content:"";width:6px;height:6px;border-left:2px solid currentColor;border-top:2px solid currentColor}
+  #grip .gl::before{transform:rotate(45deg) translate(1px,1px)} #grip .gl::after{transform:rotate(225deg) translate(1px,1px)}
+  #grip:active{cursor:grabbing;background:color-mix(in srgb,var(--ink) 16%,var(--panel))}
+  #grip:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+  #trailPanel,#spot{scroll-margin-top:44px}
+  .tbtn{display:flex} #tools{top:8px;left:8px;gap:6px} .leaflet-control-zoom{display:none}
+  .mast h1{font-size:28px}
   .tl-head strong{font-size:18px} .tl-head .btn{white-space:nowrap}
   #timeline{padding:8px 10px 10px;gap:8px} #play{width:40px;height:40px}
-  #legend{max-width:170px} #legend .bar{width:146px}
+  #legend{max-width:170px;cursor:pointer;top:52px;right:8px;padding:7px 9px} #legend .bar{width:146px}
+  #legend .lt::after{content:" ▾";color:var(--muted)} #legend.open .lt::after{content:" ▴"}
+  #legend:not(.open) small,#legend:not(.open) .lnote{display:none}
+  #legend:not(.open) ul{gap:3px} #legend:not(.open) .lt{margin-bottom:4px}
+  .tlabel span{padding:4px 10px;font-size:12.5px}
+  .leaflet-container .leaflet-control-attribution{font-size:9px;line-height:1.25;padding:1px 4px}
 }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
 <body>
+<div id="demoGate" role="alertdialog" aria-modal="true" aria-labelledby="demoTitle" aria-describedby="demoText" hidden>
+  <div class="gatebox">
+    <h2 id="demoTitle">This is demo data, not today’s conditions</h2>
+    <p id="demoText">The live weather feed could not be reached, so the map would show an invented storm on simplified terrain. Nothing in it reflects real rain or real trail conditions. Do not use it to decide whether to ride.</p>
+    <div class="gatebtns"><button type="button" class="btn primary" id="demoRetry">Retry live data</button><button type="button" class="btn" id="demoOk">Show the demo anyway</button></div>
+  </div>
+</div>
 <div id="app">
   <aside id="panel">
+    <button type="button" id="grip" aria-label="Resize the panel: drag, or tap to open and close"><span class="pill"></span><span class="gl" id="gripLabel">Drag or tap to resize</span></button>
     <header class="mast">
       <h1>Santa Cruz loam forecast</h1>
       <p class="sub">Trail-surface moisture for Wilder Ranch, UCSC upper campus, Empire Grade and Bonny Doon.</p>
@@ -861,10 +913,6 @@ details#about p{margin:9px 0 0;max-width:60ch}
     </header>
 
     <div class="controls">
-      <div class="seg" role="group" aria-label="Map colors">
-        <button type="button" data-mode="moist" aria-pressed="true">Moisture</button>
-        <button type="button" data-mode="ride" aria-pressed="false">Ride quality</button>
-      </div>
       <label>Basemap
         <select id="base">
           <option value="usgs">Topo (USGS)</option>
@@ -879,12 +927,16 @@ details#about p{margin:9px 0 0;max-width:60ch}
     </div>
 
     <section class="block" id="areas">
-      <h2>Trails, best riding first</h2>
-      <p class="when" id="trailsWhen">Each bar is the trail end to end; click a block for that spot.</p>
-      <ol id="trailList"></ol>
-      <h2>Areas, best riding first</h2>
-      <p class="when" id="areasWhen">Click anywhere on the map for that exact spot.</p>
-      <ol id="areaList"></ol>
+      <h2><button type="button" class="fold" aria-expanded="true" aria-controls="trailsBody">Trails, best riding first</button></h2>
+      <div id="trailsBody">
+        <p class="when" id="trailsWhen">Each bar is the trail end to end; click a block for that spot.</p>
+        <ol id="trailList"></ol>
+      </div>
+      <h2><button type="button" class="fold" aria-expanded="true" aria-controls="areasBody">Areas, best riding first</button></h2>
+      <div id="areasBody">
+        <p class="when" id="areasWhen">Click anywhere on the map for that exact spot.</p>
+        <ol id="areaList"></ol>
+      </div>
     </section>
 
     <section class="block" id="trailPanel" hidden>
@@ -934,6 +986,16 @@ details#about p{margin:9px 0 0;max-width:60ch}
 
   <main id="stage">
     <div id="map" aria-label="Map of soil moisture"></div>
+    <div id="tools">
+      <div class="seg" role="group" aria-label="Map colors">
+        <button type="button" data-mode="moist" aria-pressed="true">Moisture</button>
+        <button type="button" data-mode="ride" aria-pressed="false">Ride quality</button>
+      </div>
+      <button type="button" class="tbtn" id="setBtn" aria-label="Map settings" aria-expanded="false" aria-controls="setPop"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></button>
+      <button type="button" class="tbtn" id="infoBtn" aria-label="About this map" aria-expanded="false" aria-controls="infoPop"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
+    </div>
+    <div class="pop" id="setPop" hidden><button type="button" class="btn popx" data-close>Close</button><h2>Map settings</h2></div>
+    <div class="pop" id="infoPop" hidden><button type="button" class="btn popx" data-close>Close</button></div>
     <div id="legend" aria-live="off"></div>
     <div id="veil"><div><div class="m" id="veilMsg">Loading</div><progress id="veilBar" max="100" value="0"></progress><p id="veilSub"></p></div></div>
     <div id="timeline">
@@ -1446,8 +1508,8 @@ function setBase(kind){
 }
 function initMap(){
   const bounds=[[B.S,B.W],[B.N,B.E]];
-  map=L.map('map',{minZoom:11,maxZoom:17,maxBounds:[[B.S-.08,B.W-.14],[B.N+.08,B.E+.14]],zoomSnap:.25});
-  map.fitBounds(bounds);
+  map=L.map('map',{minZoom:10,maxZoom:17,maxBounds:[[B.S-.08,B.W-.14],[B.N+.08,B.E+.14]],zoomSnap:.25});
+  map.fitBounds([[36.950,-122.185],[37.085,-122.030]]);   // open on the riding areas, not the whole modelled box
   map.attributionControl.setPrefix('Weather: Open-Meteo | Gauges: CoCoRaHS, NOAA ACIS | Soil: USDA NRCS SSURGO | Canopy: NLCD/USFS | Terrain: Mapzen on AWS');
   if (!OSM_TILES_OK){ const o=$('base').querySelector('option[value="osm"]'); if (o) o.remove(); }
   const cv=document.createElement('canvas'); cv.width=NX; cv.height=NY; octx=cv.getContext('2d'); oimg=octx.createImageData(NX,NY);
@@ -1523,14 +1585,13 @@ function showTrailLine(tr,stay){
   if (!stay) map.fitBounds(L.latLngBounds(tr.line).pad(.3),{animate:!matchMedia('(prefers-reduced-motion: reduce)').matches});
 }
 const GUESS_NOTE='Not named in OpenStreetMap: this line is a best guess from an unnamed path of about the right length and drop. Check it against the trail you know.';
-const CLOSED_NOTE='OpenStreetMap tags part of this trail as closed to bikes or no access.';
 function trailEval(tr,f){
   const base=f*NC, cls=tr.cells.map(i=>i<0?-1:classOf(i,FR.data[base+i])), ok=cls.filter(c=>c>=0); if (!ok.length) return null;
   const sc=ok.map(c=>CLASSES[c].score), mean=sc.reduce((a,b)=>a+b,0)/sc.length, cnt=new Array(CLASSES.length).fill(0); ok.forEach(c=>cnt[c]++);
   const n=ok.length, wet=cnt[3]+cnt[4], mud=cnt[4], top=cnt.indexOf(Math.max(...cnt)), lab=CLASSES[top].label;
   const sum = wet===0 ? (cnt[top]===n ? lab+' end to end' : 'Mostly '+lab.toLowerCase())
-    : wet===n ? (mud===n ? 'Muddy end to end' : mud ? 'Wet throughout, '+mud+' of '+n+' points muddy' : 'Soft and slick end to end')
-    : 'Mostly '+lab.toLowerCase()+', '+wet+' of '+n+' points wet'+(mud?' ('+mud+' muddy)':'');
+    : wet===n ? (mud===n ? 'Muddy end to end' : mud ? 'Wet throughout, muddy in places' : 'Soft and slick end to end')
+    : 'Mostly '+lab.toLowerCase()+', with wet spots';
   return {tr, cls, cnt, n, wet, mud, top, sum, score:.75*mean+.25*Math.min(...sc)};                  // mostly the average, marked down for its worst spot
 }
 function trailBar(ev,clickable){
@@ -1545,7 +1606,7 @@ function trailBar(ev,clickable){
 }
 function trailEnds(tr){ const ends=document.createElement('div'); ends.className='t-ends'; const e1=document.createElement('span'), e2=document.createElement('span');
   e1.textContent=tr.drop>15?'top':'start'; e2.textContent=tr.drop>15?'bottom, '+Math.round(tr.drop*3.281)+' ft lower':'end'; ends.append(e1,e2); return ends; }
-function trailNotes(tr,li){ for (const [on,txt] of [[tr.guess,GUESS_NOTE],[tr.closed,CLOSED_NOTE]]) if (on){ const p=document.createElement('p'); p.className='t-note'; p.textContent=txt; li.appendChild(p); } }
+function trailNotes(tr,li){ for (const [on,txt] of [[tr.guess,GUESS_NOTE]]) if (on){ const p=document.createElement('p'); p.className='t-note'; p.textContent=txt; li.appendChild(p); } }
 function renderTrails(){
   const rows=TRAILS.map(tr=>trailEval(tr,S.frame)).filter(Boolean).sort((a,b)=>b.score-a.score);
   const ol=$('trailList'); ol.textContent='';
@@ -1554,7 +1615,7 @@ function renderTrails(){
     head.innerHTML='<span class="a-name"></span><span class="t-km num"></span><span class="t-sum"></span>';
     head.querySelector('.a-name').textContent=tr.name; head.querySelector('.t-km').textContent=tr.km+' km · '+tr.area; head.querySelector('.t-sum').textContent=r.sum;
     head.addEventListener('click',()=>openTrail(TRAILS.indexOf(tr)));
-    li.append(head,trailBar(r,true),trailEnds(tr)); trailNotes(tr,li); ol.appendChild(li); });
+    li.append(head,trailBar(r,true)); trailNotes(tr,li); ol.appendChild(li); });
 }
 /* one trail in the main panel */
 function openTrail(k){
@@ -1588,7 +1649,7 @@ function openTrail(k){
     body.appendChild(trw); });
   const box=$('tpDaily'); box.textContent=''; box.appendChild(tb);
   renderTrailPanel();
-  if (matchMedia('(max-width:860px)').matches) $('trailPanel').scrollIntoView({block:'start',behavior:'auto'});
+  sheetReveal($('trailPanel'));
 }
 function renderTrailPanel(){
   const tr=TRAILS[S.trail], f=S.frame, ev=trailEval(tr,f), card=$('tpNow'); if (!ev) return;
@@ -1646,7 +1707,7 @@ function selectSpot(lat,lon,fly){
     ['Slope',sl<2?'Nearly flat':Math.round(Math.tan(sl*Math.PI/180)*100)+'% grade, faces '+dirs[Math.round(az/45)%8]],['Position',pos[0].toUpperCase()+pos.slice(1)+'; '+sunTxt],['Cover',cover]];
   const dl=$('facts'); dl.textContent=''; facts.forEach(f=>{ const dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=f[0]; dd.textContent=f[1]; dl.append(dt,dd); });
   buildChart(); buildDaily(); bestWindow(); renderNow();
-  if (matchMedia('(max-width:860px)').matches) $('spot').scrollIntoView({block:'start',behavior:'auto'});
+  sheetReveal($('spot'));
 }
 function spotSeries(){ const i=S.sel, w=new Float32Array(FR.nF), p=new Float32Array(FR.nF); for (let f=0;f<FR.nF;f++){ w[f]=FR.data[f*NC+i]/100; p[f]=wxAt(WX.P,i,FR.fStart+f); } return {w,p}; }
 function rainSum(i,tEnd,hours){ let s=0; for (let t=Math.max(0,tEnd-hours+1);t<=tEnd;t++) s+=wxAt(WX.P,i,t); return s; }
@@ -1740,7 +1801,7 @@ function renderLegend(){
   else el.innerHTML='<div class="lt">Ride quality</div><ul>'+CLASSES.map(c=>`<li><span class="sw" style="background:${c.color}"></span><span><b>${c.label}</b><small>${c.key}</small></span></li>`).join('')+'</ul><p class="lnote">Gravel hardpack (Wilder’s coastal terraces) is only ever firm, puddled or muddy. Map colors are tinted by hill shading and the basemap.</p>';
 }
 function setStatus(){
-  const el=$('status'); el.textContent='';
+  const el=$('status'); el.textContent=''; $('infoBtn').classList.toggle('warn',!S.live);
   if (S.live){ el.className='status';
     const g=WX.gauges, gTxt = g && g.nRep ? 'Past rain is adjusted to '+g.nRep+' daily readings from '+g.list.length+' rain gauges (latest '+fTime.format(g.last)+'); rain since then and the forecast are model output.' : 'No rain-gauge readings could be loaded, so past rain is model output only.';
     el.textContent='Weather from Open-Meteo, loaded '+fClock.format(Date.now())+'. '+gTxt+(S.terrainSrc==='tiles'?'':S.terrainSrc==='api'?' Using 90 m terrain (fallback source).':' Terrain data was unreachable, so slopes come from a schematic stand-in.'); }
@@ -1755,7 +1816,7 @@ async function boot(){
   initMap();
   veil('Fetching weather',5,'60 days of history and the week ahead');
   let elev=null;
-  try { WX=await fetchWeather(); S.live=true; } catch(err){ console.warn('Live weather unavailable:',err); WX=sampleWeather(); S.live=false; }
+  try { WX=await fetchWeather(); S.live=true; } catch(err){ console.warn('Live weather unavailable:',err); WX=sampleWeather(); S.live=false; $('demoGate').hidden=false; $('demoRetry').focus(); }
   if (S.live){
     veil('Reading terrain',20,'Elevation, slope and aspect');
     try { elev=await terrainFromTiles(); S.terrainSrc='tiles'; }
@@ -1790,7 +1851,42 @@ $('base').addEventListener('change',e=>setBase(e.target.value));
 $('trails').addEventListener('change',e=>{ if (!trailLayer) return; if (e.target.checked) trailLayer.addTo(map); else map.removeLayer(trailLayer); });
 $('back').addEventListener('click',()=>{ S.sel=-1; if(marker){ map.removeLayer(marker); marker=null; } $('spot').hidden=true; if (S.trail>=0) openTrail(S.trail); else { $('areas').hidden=false; renderAreas(); } });
 $('trailBack').addEventListener('click',closeTrail);
-window.addEventListener('resize',()=>{ if(FR) drawTimeline(); if(map) map.invalidateSize(); });
+window.addEventListener('resize',()=>{ sheetSet(SHEET.state); if(FR) drawTimeline(); if(map) map.invalidateSize(); });
+
+/* ---------- phone: the panel is a sheet under the map ---------- */
+const SHEET={mq:matchMedia('(max-width:860px)'), state:1, GRIP:44};
+function sheetStops(){ const H=window.innerHeight; return [SHEET.GRIP, Math.round(H*.46), Math.round(H*.86)]; }
+function sheetPx(px){ $('panel').style.height=px+'px'; if (map) map.invalidateSize({pan:false}); }
+function sheetSet(state){ const p=$('panel'), g=$('grip');
+  if (!SHEET.mq.matches){ p.style.height=''; return; }
+  SHEET.state=state; sheetPx(sheetStops()[state]); g.setAttribute('aria-expanded',state>0?'true':'false'); $('gripLabel').textContent=state===0?'Pull up for trails and areas':'Drag or tap to resize'; if (state===0) p.scrollTop=0; }
+function sheetReveal(el){ if (!SHEET.mq.matches) return; if (SHEET.state===0) sheetSet(1); el.scrollIntoView({block:'start',behavior:'auto'}); }
+(function(){ const g=$('grip'), p=$('panel'); let y0=0, h0=0, cur=0, moved=false, active=false;
+  g.addEventListener('pointerdown',e=>{ active=true; moved=false; y0=e.clientY; h0=p.getBoundingClientRect().height; g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointermove',e=>{ if (!active) return; const dy=y0-e.clientY; if (!moved && Math.abs(dy)<6) return; moved=true; p.classList.add('dragging');
+    const st=sheetStops(); cur=clamp(h0+dy,st[0],st[2]); sheetPx(cur); });
+  const end=()=>{ if (!active) return; active=false; p.classList.remove('dragging'); if (!moved) return;
+    const st=sheetStops(), hgt=cur; let best=0; st.forEach((s,k)=>{ if (Math.abs(s-hgt)<Math.abs(st[best]-hgt)) best=k; }); sheetSet(best); };
+  g.addEventListener('pointerup',end); g.addEventListener('pointercancel',end);
+  g.addEventListener('click',()=>{ if (moved){ moved=false; return; } sheetSet(SHEET.state===0?1:SHEET.state===1?0:1); });
+  $('legend').addEventListener('click',()=>{ if (SHEET.mq.matches) $('legend').classList.toggle('open'); });
+  // on a phone the title, status, settings and write-up live behind the two buttons on the map
+  const mast=document.querySelector('.mast'), ctl=document.querySelector('.controls'), about=$('about');
+  const pops={setBtn:$('setPop'), infoBtn:$('infoPop')};
+  const closePops=()=>{ for (const k in pops){ pops[k].hidden=true; $(k).setAttribute('aria-expanded','false'); } };
+  function place(){ closePops();
+    if (SHEET.mq.matches){ $('setPop').append(ctl); $('infoPop').append(mast,about); }
+    else { g.after(mast,ctl); p.append(about); } }
+  for (const k in pops) $(k).addEventListener('click',e=>{ e.stopPropagation(); const open=pops[k].hidden; closePops(); if (open){ pops[k].hidden=false; $(k).setAttribute('aria-expanded','true'); } });
+  document.querySelectorAll('.pop').forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); if (e.target.closest('[data-close]')) closePops(); }));
+  document.addEventListener('click',closePops);
+  document.addEventListener('keydown',e=>{ if (e.key==='Escape') closePops(); });
+  document.querySelectorAll('.fold').forEach(b=>b.addEventListener('click',()=>{ const open=b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded',open); $(b.getAttribute('aria-controls')).hidden=!open; }));
+  $('demoRetry').addEventListener('click',()=>location.reload());
+  $('demoOk').addEventListener('click',()=>{ $('demoGate').hidden=true; });
+  SHEET.mq.addEventListener('change',()=>{ place(); sheetSet(1); });
+  place(); sheetSet(1);
+})();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(FR) drawTimeline(); });
 boot().catch(err=>{ console.error(err); veil('Something went wrong',0,String(err&&err.message||err)); $('veilBar').hidden=true; });
 })();
