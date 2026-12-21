@@ -1,0 +1,4 @@
+# Bulky inputs that build/fetch_soil.py downloads again, and generated output
+build/data/*.json
+build/out/
+__pycache__/
