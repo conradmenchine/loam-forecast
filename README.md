@@ -1,4 +1,4 @@
-# Santa Cruz loam forecast
+# Santa Cruz Loam Report
 
 A map of how wet the trail surface is, and how it should ride, for mountain bike
 trails around Santa Cruz, California: Wilder Ranch, UCSC upper campus, Pogonip,
