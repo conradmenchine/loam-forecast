@@ -74,6 +74,11 @@ canopy image) and are run from the repository root.
 2. Run `python3 build/build_named.py`. It rewrites the `TRAILS` list in `index.html`
    and prints the length and sample count of each trail.
 
+To find a trail's OpenStreetMap name or id, tick "Every mapped trail" in the app's
+map settings, zoom in, and click a line. The popup shows the name, the way id and a
+ready-made `DEFS` line to copy. That overlay's data is `all-trails.js`, rebuilt with
+`python3 build/build_all.py`.
+
 The script joins the matching ways end to end and drops pieces more than 150 m from
 the rest, so check the printed length against the real trail.
 

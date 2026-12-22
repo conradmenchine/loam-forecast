@@ -3,8 +3,8 @@ Add or change a trail in DEFS, then run:  python3 build/build_named.py"""
 import json,math,gzip,os
 HERE=os.path.dirname(os.path.abspath(__file__))
 j=json.load(gzip.open(os.path.join(HERE,'data','osm_trails.json.gz'),'rt',encoding='utf-8'))
-DEFS=[('Barking Dogs','Gray Whale, Wilder',['Barking Dogs']),
- ('Jugs','Gray Whale, Wilder',['Jugs']),
+DEFS=[('Barking Dogs','Wilder Ranch',['Barking Dogs']),
+ ('Jugs','Wilder Ranch',['Jugs']),
  ('Mailboxes','UCSC to Wilder',['Mailboxes','Red Mailbox','Red Mailbox | Mailboxes']),
  ('Enchanted Loop','Wilder Ranch',['Enchanted Loop Trail','Enchanted Loop']),
  ('Engelsman Loop','Wilder Ranch',['Engelsman Loop Trail']),
@@ -13,12 +13,15 @@ DEFS=[('Barking Dogs','Gray Whale, Wilder',['Barking Dogs']),
  ('Yukon','UCSC to Pogonip',['U-Con Trail']),
  ('Emma McCrary','Pogonip',['Emma McCrary Trail']),
  ('Chupacabra','UCSC upper campus',['Chupacabra']),
- # Dusty's is not named in OSM; this unnamed way was picked by length and drop and then checked by a local rider.
- ("Dusty's",'Pogonip',[1587206486]),
- ('Sour Milk','Gray Whale, Wilder',['Sour Milk']),
- ('D-Cups','Gray Whale, Wilder',['D-Cups']),
+ # Dusty's is not named in OSM; this unnamed way was identified by a local rider.
+ ("Dusty's",'Pogonip',[1587206484]),
+ ('Sour Milk','Wilder Ranch',['Sour Milk']),
+ ('D-Cups','Wilder Ranch',['D-Cups']),
  ('Roller Coaster','UCSC upper campus',['Roller Coaster']),
  ('Mushroom Hunter','UCSC upper campus',['Mushroom Hunter / 420']),
+ ('Redneck Woman','Wilder Ranch',['Redneck Woman']),
+ ('Bridgerton','Wilder Ranch',['Bridgerton']),
+ ('Turbo','Wilder Ranch',['Turbo']),
  ('Upper Pipeline','UCSC upper campus',['Pipeline / Pipe Dream']),
  ('Lower Pipeline','UCSC to Pogonip',['Lower Pipeline / Pipe Dream']),
  # Cotoni-Coast Dairies is three stacked loops; one entry each so a bar never has to cover more than one loop.
