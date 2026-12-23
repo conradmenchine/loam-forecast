@@ -1,7 +1,8 @@
 """Rebuild the named-trail list (const TRAILS) in ../index.html from the OpenStreetMap snapshot.
 Add or change a trail in DEFS, then run:  python3 build/build_named.py
 A DEFS entry is (display name, area, [OSM way names or ids]) with an optional fourth item ((lat,lon),'N' or 'S')
-that keeps only the part of the trail north or south of that point."""
+that keeps only the part of the trail north or south of that point, and an optional 'flip' to reverse
+the direction the trail reads in (the default is from the high end down)."""
 import json,math,gzip,os,sys
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE)
@@ -13,8 +14,10 @@ DEFS=[('Barking Dogs','Wilder Ranch',['Barking Dogs']),
  ('Upper Mailboxes','UCSC to Wilder',['Mailboxes','Red Mailbox','Red Mailbox | Mailboxes'],((36.99683,-122.07584),'N')),
  ('Mailboxes','UCSC to Wilder',['Mailboxes','Red Mailbox','Red Mailbox | Mailboxes'],((36.99683,-122.07584),'S')),
  ('Chickenboxes','UCSC to Wilder',[96510886]),
- ('Wally World','UCSC to Wilder',['Wally World']),
- ('Wild Boar','Wilder Ranch',['Wild Boar Trail']),
+ # Wally World is split where Chickenboxes meets it.
+ ('Upper Wally World','UCSC to Wilder',['Wally World'],((36.99298,-122.07740),'N')),
+ ('Lower Wally World','UCSC to Wilder',['Wally World'],((36.99298,-122.07740),'S')),
+ ('Wild Boar','Wilder Ranch',['Wild Boar Trail'],'flip'),   # level end to end; ridden from the east end
  ('Enchanted Loop','Wilder Ranch',['Enchanted Loop Trail','Enchanted Loop']),
  ('Engelsman Loop','Wilder Ranch',['Engelsman Loop Trail']),
  ('Sweetness','UCSC upper campus',['Sweetness']),
@@ -25,6 +28,8 @@ DEFS=[('Barking Dogs','Wilder Ranch',['Barking Dogs']),
  ('Cobb','UCSC upper campus',['Cobb']),
  # Dusty's is not named in OSM; this unnamed way was identified by a local rider.
  ("Dusty's",'Pogonip',[1587206484]),
+ # Dad Bod is not named in OSM; this unnamed way was identified by a local rider.
+ ('Dad Bod','Wilder Ranch',[1023102715]),
  ('Sour Milk','Wilder Ranch',['Sour Milk']),
  ('D-Cups','Wilder Ranch',['D-Cups']),
  ('Roller Coaster','UCSC upper campus',['Roller Coaster']),
@@ -67,7 +72,8 @@ def fine_terrain(chain,n):
         rows.append([round(ups[len(ups)//2]),round(max([dips.get(i,0) for i in idx]),1),round(abs(seg[-1]['z']-seg[0]['z'])/run*100),round(sum(q['sun'] for q in seg)/len(seg),1)])
     return rows
 out=[]
-for name,area,osm,*cut in DEFS:
+for name,area,osm,*opt in DEFS:
+    cut=[o for o in opt if isinstance(o,tuple)]; flip='flip' in opt
     ws=[w for w in j['elements'] if w.get('tags',{}).get('name') in osm or w['id'] in osm]; guess=False
     closed=sorted({f"{k}={w['tags'][k]}" for w in ws for k in('bicycle','access') if w['tags'].get(k)=='no'})
     segs=[[(p['lat'],p['lon']) for p in w['geometry']] for w in ws]
@@ -88,6 +94,10 @@ for name,area,osm,*cut in DEFS:
         if m(chain[i],(flat,flon))>15: raise SystemExit(f'{name}: fork point is {m(chain[i],(flat,flon)):.0f} m from the trail')
         A,Bp=chain[:i+1],chain[i:]; north=lambda c:sum(q[0] for q in c)/len(c)
         chain=max(A,Bp,key=north) if side=='N' else min(A,Bp,key=north)
+    # Read every trail from its high end down, by the 3 m elevation at its two ends. Loops and level trails (ends within 5 m)
+    # keep the order the pieces were joined in. 'flip' in DEFS then reverses the result.
+    pr=terrain.profile(chain); z0,z1=pr[0]['z'],pr[-1]['z']
+    if (z1-z0>5)!=flip: chain=chain[::-1]; z0,z1=z1,z0
     cum=[0]
     for a,b in zip(chain,chain[1:]): cum.append(cum[-1]+m(a,b))
     L=cum[-1]; n=max(12,min(40,round(L/40))); pts=[]
@@ -99,7 +109,7 @@ for name,area,osm,*cut in DEFS:
     else: simp=dp(chain,3)
     line=[[round(a,5),round(b,5)] for a,b in simp]
     fine=fine_terrain(chain,n)
-    print(f"{name:16} ways={len(ws):2} length={L/1000:.2f} km samples={n} line pts={len(line)} joins(m)={gaps} closed tags={closed}")
+    print(f"{name:18} {z0:4.0f}->{z1:4.0f} m ways={len(ws):2} length={L/1000:.2f} km samples={n} line pts={len(line)} joins(m)={gaps} closed tags={closed}")
     out.append(dict(name=name,area=area,km=round(L/1000,1),closed=bool(closed),guess=guess,pts=pts,fine=fine,line=line))
 js='/* Named trails: geometry from the OpenStreetMap snapshot (c) OpenStreetMap contributors. pts = sample points about every 40 m\n   along the trail (12 to 40 per trail), fine = terrain at each point from 3 m USGS elevation: [hillside draining across the trail in m2,\n   depth of a low spot in m, trail grade in %, hours of direct midwinter sun]. line = the trail itself for drawing. closed = OSM tags some of it bicycle=no or access=no. */\nconst TRAILS = '+json.dumps(out,separators=(',',':')).replace('},{"name"','},\n {"name"')+';\n'
 page=os.path.join(HERE,'..','index.html'); h=open(page,encoding='utf-8').read()
