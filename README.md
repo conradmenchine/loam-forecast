@@ -16,7 +16,7 @@ and stay off trails that are muddy when you get there, whatever the map says.
 ## What it shows
 
 - **Map:** an 80 m grid colored by surface moisture or by ride quality (dusty, firm,
-  hero dirt, soft and slick, muddy). Click anywhere for that spot's forecast.
+  hero dirt, soft/wet, muddy). Click anywhere for that spot's forecast.
 - **Timeline:** drag or play through the past few days and the nine-day forecast.
 - **Trails:** named trails, each sampled about every 40 m and shown as a colored
   bar from one end to the other, sorted with the best riding first.

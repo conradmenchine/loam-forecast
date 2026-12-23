@@ -1,5 +1,7 @@
 """Rebuild the named-trail list (const TRAILS) in ../index.html from the OpenStreetMap snapshot.
-Add or change a trail in DEFS, then run:  python3 build/build_named.py"""
+Add or change a trail in DEFS, then run:  python3 build/build_named.py
+A DEFS entry is (display name, area, [OSM way names or ids]) with an optional fourth item ((lat,lon),'N' or 'S')
+that keeps only the part of the trail north or south of that point."""
 import json,math,gzip,os,sys
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE)
@@ -7,7 +9,12 @@ import terrain
 j=json.load(gzip.open(os.path.join(HERE,'data','osm_trails.json.gz'),'rt',encoding='utf-8'))
 DEFS=[('Barking Dogs','Wilder Ranch',['Barking Dogs']),
  ('Jugs','Wilder Ranch',['Jugs']),
- ('Mailboxes','UCSC to Wilder',['Mailboxes','Red Mailbox','Red Mailbox | Mailboxes']),
+ # Mailboxes is split where Chickenboxes (unnamed in OSM, way 96510886) forks off it.
+ ('Upper Mailboxes','UCSC to Wilder',['Mailboxes','Red Mailbox','Red Mailbox | Mailboxes'],((36.99683,-122.07584),'N')),
+ ('Mailboxes','UCSC to Wilder',['Mailboxes','Red Mailbox','Red Mailbox | Mailboxes'],((36.99683,-122.07584),'S')),
+ ('Chickenboxes','UCSC to Wilder',[96510886]),
+ ('Wally World','UCSC to Wilder',['Wally World']),
+ ('Wild Boar','Wilder Ranch',['Wild Boar Trail']),
  ('Enchanted Loop','Wilder Ranch',['Enchanted Loop Trail','Enchanted Loop']),
  ('Engelsman Loop','Wilder Ranch',['Engelsman Loop Trail']),
  ('Sweetness','UCSC upper campus',['Sweetness']),
@@ -15,6 +22,7 @@ DEFS=[('Barking Dogs','Wilder Ranch',['Barking Dogs']),
  ('Yukon','UCSC to Pogonip',['U-Con Trail']),
  ('Emma McCrary','Pogonip',['Emma McCrary Trail']),
  ('Chupacabra','UCSC upper campus',['Chupacabra']),
+ ('Cobb','UCSC upper campus',['Cobb']),
  # Dusty's is not named in OSM; this unnamed way was identified by a local rider.
  ("Dusty's",'Pogonip',[1587206484]),
  ('Sour Milk','Wilder Ranch',['Sour Milk']),
@@ -59,7 +67,7 @@ def fine_terrain(chain,n):
         rows.append([round(ups[len(ups)//2]),round(max([dips.get(i,0) for i in idx]),1),round(abs(seg[-1]['z']-seg[0]['z'])/run*100),round(sum(q['sun'] for q in seg)/len(seg),1)])
     return rows
 out=[]
-for name,area,osm in DEFS:
+for name,area,osm,*cut in DEFS:
     ws=[w for w in j['elements'] if w.get('tags',{}).get('name') in osm or w['id'] in osm]; guess=False
     closed=sorted({f"{k}={w['tags'][k]}" for w in ws for k in('bicycle','access') if w['tags'].get(k)=='no'})
     segs=[[(p['lat'],p['lon']) for p in w['geometry']] for w in ws]
@@ -75,6 +83,11 @@ for name,area,osm in DEFS:
         if d>150: print('   dropping',len(segs),'detached piece(s), nearest',round(d),'m away'); break
         s=segs.pop(i); s=s[::-1] if rev else s; gaps.append(round(d))
         chain = s+chain if front else chain+s
+    if cut:   # keep only the part north or south of a fork point
+        (flat,flon),side=cut[0]; i=min(range(len(chain)),key=lambda k:m(chain[k],(flat,flon)))
+        if m(chain[i],(flat,flon))>15: raise SystemExit(f'{name}: fork point is {m(chain[i],(flat,flon)):.0f} m from the trail')
+        A,Bp=chain[:i+1],chain[i:]; north=lambda c:sum(q[0] for q in c)/len(c)
+        chain=max(A,Bp,key=north) if side=='N' else min(A,Bp,key=north)
     cum=[0]
     for a,b in zip(chain,chain[1:]): cum.append(cum[-1]+m(a,b))
     L=cum[-1]; n=max(12,min(40,round(L/40))); pts=[]
