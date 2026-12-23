@@ -18,7 +18,7 @@ and stay off trails that are muddy when you get there, whatever the map says.
 - **Map:** an 80 m grid colored by surface moisture or by ride quality (dusty, firm,
   hero dirt, soft and slick, muddy). Click anywhere for that spot's forecast.
 - **Timeline:** drag or play through the past few days and the nine-day forecast.
-- **Trails:** named trails, each sampled at 10 to 20 points and shown as a colored
+- **Trails:** named trails, each sampled about every 40 m and shown as a colored
   bar from one end to the other, sorted with the best riding first.
 - **Areas:** the same ranking for whole riding areas.
 
@@ -36,7 +36,12 @@ On a phone the map stays fixed and the lists sit in a panel that drags up and do
    cover (NLCD). Both are embedded in the file.
 5. **Water balance.** A two-layer model runs hourly per cell: rain soaks in, drains,
    evaporates and is taken up by roots. Sandy soils drain fast; clay loams stay wet.
-6. **Rating.** Moisture is turned into a ride rating using thresholds that depend on
+6. **Named trails.** Each sample point on a named trail runs the model on its own.
+   It starts from the grid cell under it, then its drainage is set from 3 m elevation
+   data measured along the trail: how much hillside drains across that stretch, and
+   whether the trail dips into a low spot. This picks out draws and run-outs that an
+   80 m cell averages away, so a trail bar can be wetter than the map under it.
+7. **Rating.** Moisture is turned into a ride rating using thresholds that depend on
    the soil. Wilder's gravel coastal terraces are treated as hardpack.
 
 The "How this is modeled" section in the app says more, including the limits.
@@ -51,6 +56,7 @@ labelled demo with invented weather.
 | Weather and forecast | [Open-Meteo](https://open-meteo.com/) (free for non-commercial use) | live |
 | Rain gauges | [CoCoRaHS](https://www.cocorahs.org/), [NOAA RCC-ACIS](https://www.rcc-acis.org/) | live |
 | Elevation | Mapzen terrain tiles on AWS | live |
+| Fine elevation along named trails | [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) elevation service, about 3 m | embedded |
 | Basemap | USGS The National Map | live |
 | Soil | USDA NRCS SSURGO, survey area CA087, via Soil Data Access | embedded |
 | Tree canopy | NLCD 2021 Tree Canopy Cover (USFS), via MRLC | embedded |
@@ -72,7 +78,10 @@ canopy image) and are run from the repository root.
 1. Edit `DEFS` in `build/build_named.py`. Each entry is
    `(display name, area, [OpenStreetMap way names or way ids])`.
 2. Run `python3 build/build_named.py`. It rewrites the `TRAILS` list in `index.html`
-   and prints the length and sample count of each trail.
+   and prints the length and sample count of each trail. It downloads 3 m elevation
+   around each trail from the USGS (a few minutes the first time; cached in
+   `build/data/dem/`, which is not committed) and measures the terrain along it with
+   `build/terrain.py`.
 
 To find a trail's OpenStreetMap name or id, tick "Every mapped trail" in the app's
 map settings, zoom in, and click a line. The popup shows the name, the way id and a
@@ -113,5 +122,8 @@ constants over `TRAILS_SINGLE` and `TRAILS_TRACK` in `index.html`.
   springs are missed.
 - Ruts, blocked drains and other trail-scale features are far smaller than a cell.
 - The drying rates and rating thresholds are judgment, tuned against a handful of
-  local observations.
+  local observations. The thresholds for the fine trail terrain come from two ride
+  reports.
+- Mapped trail lines can be several metres off, so the fine terrain along a trail is
+  approximate. Low spots are only counted on gentle ground for that reason.
 - Forecast rain gets less reliable past two or three days.

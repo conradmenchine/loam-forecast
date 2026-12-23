@@ -2,3 +2,4 @@
 build/data/*.json
 build/out/
 __pycache__/
+build/data/dem/
