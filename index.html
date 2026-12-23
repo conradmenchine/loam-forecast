@@ -1289,9 +1289,9 @@ function buildTerrain(elRaw, nowMs){
     for (const h of HARDPACK) if (lat>h.S && lat<h.N && lon>h.W && lon<h.E && sl<h.maxSlopeDeg && el[i]<h.maxElevM) hard[i]=1;
     P.thr[i]=so.thr; P.fc[i]=so.fc; P.ths[i]=so.ths; P.kinf[i]=so.kinf; P.fc2[i]=so.fc2; P.s2[i]=so.s2; P.d2[i]=so.d2; P.kc[i]=so.kc;
     P.wp2[i]=so.fc2*.45;
-    P.kd1[i]=Math.min(.5, so.kd1*(1+2*sn)*(1-.4*hollow));              // steep ground sheds faster, hollows slower
-    P.kd2[i]=Math.min(.6, so.kd2*(1+6*sn)*(1-.5*hollow));
-    P.gain[i]=1+.5*hollow*(1-sn);
+    P.kd1[i]=Math.min(.5, so.kd1*(1+2*sn)*(1-.6*hollow));              // steep ground sheds faster, hollows slower
+    P.kd2[i]=Math.min(.6, so.kd2*(1+6*sn)*(1-.7*hollow));
+    P.gain[i]=1+.8*hollow*(1-sn);
     P.kexp[i]=(1-.8*cv)*(.3+.7*Math.min(1.5,insol[i]))+.08;
     P.ktr[i]=.15+.45*cv;
     P.cmax[i]=1.6*cv;
